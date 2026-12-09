@@ -1,0 +1,148 @@
+# Capa Semántica · DataRetail 360 (Ene–Mar 2025)
+# Fuente única de definiciones para el dashboard (metricas.py) y el Asistente IA
+
+modelo:
+  nombre: "DataRetail 360"
+  periodo: "Enero a Marzo 2025 (Q1 2025)"
+  fuente_principal: "vw_ventas_dashboard"
+  base_datos: "dataretail360_dwh.db"
+  grano: "Una fila por transacción de venta (id_venta)"
+  privacidad: "Ley 21.719: sin RUT ni datos personales; clientes seudonimizados (id_cliente_hash)."
+
+metricas:
+  ventas_netas:
+    nombre_negocio: "Ventas netas"
+    descripcion: "Total de ingresos netos en millones de pesos (MM CLP), excluyendo el valor de las devoluciones."
+    formula: "SUM(monto_neto) / 1.000.000"
+    formula_python: "df['monto_neto'].sum() / 1e6"
+    sinonimos: ["ventas", "venta neta", "ingresos", "monto vendido", "facturación"]
+    unidad: "MM CLP"
+    granularidad: "Diaria, semanal, mensual, por región, comuna, sucursal, canal, categoría o producto"
+    filtros_defecto: "Ninguno (monto_neto = 0 cuando estado = DEVUELTA)"
+    interpretacion: "Más alto es mejor"
+    meta_trimestral_mm: 48000
+    dias_trimestre_base: 90
+    umbral_vigilancia_pct: -5.0
+    base_meta: "Meta comercial propuesta para el caso Q1 2025 ($48.000 MM en 90 días / 6 sucursales, prorrateable por días y sucursales activas)."
+    responsable: "Ariel Silva"
+
+  participacion_digital:
+    nombre_negocio: "Participación digital"
+    descripcion: "Porcentaje de las ventas netas que proviene de los canales digitales (E-commerce y App)."
+    formula: "(SUM(monto_neto donde canal en ['E-commerce', 'App']) / SUM(monto_neto)) * 100"
+    formula_python: "(df.loc[df['canal'].isin(['E-commerce', 'App']), 'monto_neto'].sum() / df['monto_neto'].sum()) * 100"
+    sinonimos: ["share digital", "ventas digitales", "porcentaje digital", "canales digitales"]
+    unidad: "%"
+    granularidad: "Mensual, por región, comuna, sucursal, categoría o producto"
+    filtros_defecto: "Canales digitales = ['E-commerce', 'App']"
+    interpretacion: "Más alto es mejor"
+    meta_pct: 50.0
+    umbral_alerta_pct: 45.0
+    canales_digitales: ["E-commerce", "App"]
+    responsable: "Javiera Aguilar"
+
+  ticket_promedio_neto:
+    nombre_negocio: "Ticket promedio neto"
+    descripcion: "Ingreso neto promedio en CLP por cada transacción exitosa (estado OK)."
+    formula: "SUM(monto_neto) / COUNT(transacciones con estado = 'OK')"
+    formula_python: "df['monto_neto'].sum() / (df['estado'] == 'OK').sum()"
+    sinonimos: ["ticket promedio", "valor promedio", "boleta promedio", "compra promedio"]
+    unidad: "CLP"
+    granularidad: "Por transacción exitosa, agregable por mes, región, comuna, sucursal, canal, categoría o producto"
+    filtros_defecto: "Denominador restringido a estado = 'OK'"
+    interpretacion: "Más alto es mejor"
+    meta_clp: 500000
+    umbral_alerta_clp: 450000
+    responsable: "Carolina Garrido"
+
+  tasa_devolucion:
+    nombre_negocio: "Tasa de devolución"
+    descripcion: "Proporción porcentual de transacciones con estado DEVUELTA sobre el total de transacciones."
+    formula: "(COUNT(estado = 'DEVUELTA') / COUNT(*)) * 100"
+    formula_python: "(df['estado'] == 'DEVUELTA').mean() * 100"
+    sinonimos: ["devoluciones", "porcentaje de devolución", "tasa de retorno"]
+    unidad: "%"
+    granularidad: "Por transacción, agregable por mes, día de la semana, región, comuna, sucursal, canal, categoría o producto"
+    filtros_defecto: "Considera todas las transacciones (OK y DEVUELTA)"
+    interpretacion: "Más bajo es mejor"
+    meta_max_pct: 4.0
+    umbral_alerta_pct: 5.0
+    responsable: "Sofía Muñoz"
+
+dimensiones:
+  region:
+    campo_tecnico: "region"
+    nombre_negocio: "Región"
+    descripcion: "Región geográfica donde se ubica la sucursal de la venta."
+    tipo: "Texto"
+    sinonimos: ["zona", "territorio"]
+    tabla_origen: "dim_geografia"
+    valores_validos: ["Antofagasta", "Biobío", "Metropolitana"]
+
+  comuna:
+    campo_tecnico: "comuna"
+    nombre_negocio: "Comuna"
+    descripcion: "Comuna donde se ubica la sucursal de la venta."
+    tipo: "Texto"
+    sinonimos: ["comunas", "ciudad", "municipio"]
+    tabla_origen: "dim_geografia"
+    valores_validos: ["Antofagasta", "Concepción", "Las Condes", "Maipú", "Providencia", "Ñuñoa"]
+
+  mes:
+    campo_tecnico: "nombre_mes"
+    nombre_negocio: "Mes"
+    descripcion: "Mes de la fecha de venta (Enero, Febrero o Marzo 2025)."
+    tipo: "Texto"
+    sinonimos: ["período", "mensual", "evolución mensual"]
+    tabla_origen: "dim_fecha"
+    valores_validos: ["Enero", "Febrero", "Marzo"]
+
+  dia_semana:
+    campo_tecnico: "dia_semana"
+    nombre_negocio: "Día de la semana"
+    descripcion: "Día de la semana en que ocurrió la venta, de Lunes a Domingo."
+    tipo: "Texto"
+    sinonimos: ["día", "jornada"]
+    tabla_origen: "dim_fecha"
+    valores_validos: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+
+  canal:
+    campo_tecnico: "canal"
+    nombre_negocio: "Canal de venta"
+    descripcion: "Medio por el cual el cliente realizó la compra (canal presencial o digital, no sucursales individuales)."
+    tipo: "Texto"
+    sinonimos: ["canales", "medio de venta", "plataforma"]
+    tabla_origen: "dim_canal"
+    valores_validos: ["Tienda física", "E-commerce", "App"]
+
+  sucursal:
+    campo_tecnico: "sucursal"
+    nombre_negocio: "Sucursal"
+    descripcion: "Sucursal comercial donde se registró la venta."
+    tipo: "Texto"
+    sinonimos: ["local", "sede", "tienda", "tiendas"]
+    tabla_origen: "dim_sucursal"
+    valores_validos: ["Antofagasta", "Concepción", "Las Condes", "Maipú", "Providencia", "Ñuñoa"]
+
+  producto:
+    campo_tecnico: "producto"
+    nombre_negocio: "Producto"
+    descripcion: "Nombre comercial del producto vendido."
+    tipo: "Texto"
+    sinonimos: ["artículo", "sku", "ítem"]
+    tabla_origen: "dim_producto"
+    valores_validos: ["Audífonos Bluetooth", "Monitor 27", "Mouse Inalámbrico", "Notebook 14", "Smart TV 55", "Smartphone 5G", "Teclado Mecánico"]
+
+  categoria:
+    campo_tecnico: "categoria_historica"
+    nombre_negocio: "Categoría"
+    descripcion: "Categoría del producto vigente al momento de la venta (SCD Tipo 2)."
+    tipo: "Texto"
+    sinonimos: ["familia", "línea"]
+    tabla_origen: "dim_producto"
+    valores_validos: ["Accesorios", "Novedades", "Tecnología"]
+
+jerarquias:
+  tiempo: "Año > Trimestre > Mes > Semana > Día"
+  geografia: "País > Región > Comuna > Sucursal"
+  producto: "Categoría > Producto (SKU)"
