@@ -12,3 +12,8 @@ __pycache__/
 # Archivos temporales del sistema
 .DS_Store
 Thumbs.db
+
+# Datos crudos con PII (Ley 21.719) y notebooks temporales
+data/
+*.csv
+.ipynb_checkpoints/

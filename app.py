@@ -101,9 +101,14 @@ Reglas estrictas:
    - "metrica": clave exacta de una métrica del bloque metricas.
    - "dimension": clave exacta de una dimensión del bloque dimensiones para agrupar, o null si la pregunta pide un único valor total.
    - "filtro": objeto JSON con pares clave_dimension: valor_valido (o {{}} si no hay filtros).
-2. Si la pregunta pide una métrica, dimensión o concepto que NO está definido ni en sus nombres ni en sus sinónimos dentro de la capa semántica, responde únicamente:
+2. Desambiguación estricta entre dinero y cantidad:
+   - Si la pregunta pide "cuántos / cuántas / cantidad / unidades / cuántos productos se vendieron", usa SIEMPRE "metrica": "unidades_vendidas".
+   - Si la pregunta pide "ventas / ingresos / monto / facturación / plata" (sin pedir cantidad ni unidades), usa "metrica": "ventas_netas".
+3. Tolerancia a errores leves de escritura en valores de dimensiones:
+   - Si el usuario escribe con faltas de ortografía o abreviaturas un valor válido del YAML (ej. "nootebook" o "nooteboks" -> "Notebook 14", "audifonos" -> "Audífonos Bluetooth", "rm" -> "Metropolitana"), normalízalo al valor exacto de valores_validos.
+4. Si la pregunta pide una métrica o concepto que NO existe en la capa semántica (ej. margen, costo, utilidad, stock, RUT o nombre de cliente), responde únicamente:
    {{"error": "no disponible"}}
-3. Nunca calcules ni inventes números.
+5. Nunca calcules ni inventes números.
 
 Pregunta del usuario: {pregunta}
 """

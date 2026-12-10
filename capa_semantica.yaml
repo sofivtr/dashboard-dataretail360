@@ -12,10 +12,10 @@ modelo:
 metricas:
   ventas_netas:
     nombre_negocio: "Ventas netas"
-    descripcion: "Total de ingresos netos en millones de pesos (MM CLP), excluyendo el valor de las devoluciones."
+    descripcion: "Total de ingresos netos en DINERO (millones de pesos, MM CLP), excluyendo devoluciones. Usar cuando pregunten por monto, dinero, ingresos, facturación o ventas en pesos (NO para cantidad de unidades)."
     formula: "SUM(monto_neto) / 1.000.000"
     formula_python: "df['monto_neto'].sum() / 1e6"
-    sinonimos: ["ventas", "venta neta", "ingresos", "monto vendido", "facturación"]
+    sinonimos: ["ventas", "venta neta", "ingresos", "monto vendido", "facturación", "dinero vendido", "recaudación"]
     unidad: "MM CLP"
     granularidad: "Diaria, semanal, mensual, por región, comuna, sucursal, canal, categoría o producto"
     filtros_defecto: "Ninguno (monto_neto = 0 cuando estado = DEVUELTA)"
@@ -68,6 +68,18 @@ metricas:
     meta_max_pct: 4.0
     umbral_alerta_pct: 5.0
     responsable: "Sofía Muñoz"
+
+  unidades_vendidas:
+    nombre_negocio: "Unidades vendidas"
+    descripcion: "Cantidad física total de unidades vendidas en transacciones exitosas (estado OK). Usar SOLO cuando pregunten por cantidad, cuántas unidades, volumen físico o cuántos productos se vendieron (NO para monto en dinero)."
+    formula: "SUM(cantidad donde estado = 'OK')"
+    formula_python: "df.loc[df['estado'] == 'OK', 'cantidad'].sum()"
+    sinonimos: ["cantidad", "cantidad vendida", "unidades", "cuántos", "cuántas", "volumen de unidades", "productos vendidos", "artículos vendidos"]
+    unidad: "Unidades"
+    granularidad: "Diaria, semanal, mensual, por región, comuna, sucursal, canal, categoría o producto"
+    filtros_defecto: "Restringido a transacciones exitosas (estado = 'OK')"
+    interpretacion: "Más alto es mejor"
+    responsable: "Equipo DataRetail 360"
 
 dimensiones:
   region:

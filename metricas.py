@@ -55,6 +55,8 @@ def formatear_valor_metrica(valor: float, metrica_id: str, capa: dict) -> str:
         return fmt_mm(valor, dec=1)
     if unidad == "CLP":
         return fmt_clp(valor)
+    if unidad == "Unidades":
+        return f"{fmt_entero(valor)} u."
     if metrica_id == "tasa_devolucion":
         return fmt_pct(valor, dec=2)
     return fmt_pct(valor, dec=1)
@@ -87,6 +89,9 @@ def calcular_metrica_valor(df: pd.DataFrame, metrica_id: str, capa: dict) -> flo
 
     if metrica_id == "tasa_devolucion":
         return float((df["estado"] == "DEVUELTA").mean() * 100)
+
+    if metrica_id == "unidades_vendidas":
+        return float(df.loc[df["estado"] == "OK", "cantidad"].sum())
 
     raise ValueError(f"Métrica no definida en capa_semantica.yaml: {metrica_id}")
 
