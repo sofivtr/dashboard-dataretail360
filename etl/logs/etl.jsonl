@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-11T00:40:15.048923+00:00", "run_id": "a854d46e", "level": "INFO", "step": "pipeline_complete", "rows_raw": 101000, "rows_processed": 98510, "rows_rejected": 2490, "rejection_rate": 0.0247, "watermark_fecha_key": 20250331, "status": "SUCCESS"}
