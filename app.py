@@ -212,7 +212,6 @@ st.markdown(
 )
 st.caption(
     "Ene–Mar 2025 · Fuente: DWH Capa Oro (dataretail360_dwh.db · vw_ventas_dashboard) · "
-    "Capa semántica YAML · Interactividad completa (PPT 3.3.1)"
 )
 
 tab_comercial, tab_ia, tab_auditoria = st.tabs([
